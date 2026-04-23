@@ -6,4 +6,12 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from "./analyzeJdBody";
+export * from "./bulletChange";
 export * from "./healthStatus";
+export * from "./jdAnalysis";
+export * from "./keywordCoverage";
+export * from "./scoreBody";
+export * from "./scoreResult";
+export * from "./tailorBody";
+export * from "./tailorResult";

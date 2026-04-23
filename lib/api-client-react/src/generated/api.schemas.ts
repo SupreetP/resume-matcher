@@ -8,3 +8,83 @@
 export interface HealthStatus {
   status: string;
 }
+
+export interface AnalyzeJdBody {
+  /** @minLength 30 */
+  jobDescription: string;
+}
+
+export interface JdAnalysis {
+  roleTitle: string;
+  company?: string;
+  /** e.g. Junior, Mid, Senior, Staff, Principal */
+  seniority: string;
+  summary: string;
+  hardSkills: string[];
+  softSkills: string[];
+  technologies: string[];
+  responsibilities: string[];
+  mustHaveKeywords: string[];
+  niceToHaveKeywords: string[];
+  domainSignals: string[];
+}
+
+export interface TailorBody {
+  /** @minLength 50 */
+  masterResume: string;
+  /** @minLength 30 */
+  jobDescription: string;
+  targetRole?: string;
+  /** Optional extra context (e.g. preferred angle, recent project to emphasize) */
+  notes?: string;
+}
+
+export interface KeywordCoverage {
+  keyword: string;
+  present: boolean;
+  /** must | nice */
+  importance: string;
+}
+
+export interface BulletChange {
+  section: string;
+  original: string;
+  rewritten: string;
+  rationale: string;
+}
+
+export interface TailorResult {
+  /** Full tailored resume in clean markdown, ATS-friendly */
+  tailoredResume: string;
+  /** 0-100 overall match against the JD */
+  matchScore: number;
+  /** 0-100 ATS-friendliness score */
+  atsScore: number;
+  roleTitle?: string;
+  seniority?: string;
+  /** One-line professional summary tailored to the JD */
+  summaryLine: string;
+  keywordCoverage: KeywordCoverage[];
+  keywordsAdded: string[];
+  keywordsMissing: string[];
+  sectionsChanged: string[];
+  bulletChanges: BulletChange[];
+  atsTips: string[];
+  gapAnalysis: string[];
+  analysis: JdAnalysis;
+}
+
+export interface ScoreBody {
+  /** @minLength 50 */
+  resume: string;
+  /** @minLength 30 */
+  jobDescription: string;
+}
+
+export interface ScoreResult {
+  matchScore: number;
+  atsScore: number;
+  keywordsMatched: string[];
+  keywordsMissing: string[];
+  suggestions: string[];
+}

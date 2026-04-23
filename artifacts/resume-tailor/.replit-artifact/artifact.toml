@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Resume Tailor"
+version = "1.0.0"
+id = "artifacts/resume-tailor"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 18993
+
+[services.development]
+run = "pnpm --filter @workspace/resume-tailor run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/resume-tailor", "run", "build" ]
+publicDir = "artifacts/resume-tailor/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "18993"
+BASE_PATH = "/"

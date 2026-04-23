@@ -5,18 +5,29 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import type {
+  MutationFunction,
   QueryFunction,
   QueryKey,
+  UseMutationOptions,
+  UseMutationResult,
   UseQueryOptions,
   UseQueryResult,
 } from "@tanstack/react-query";
 
-import type { HealthStatus } from "./api.schemas";
+import type {
+  AnalyzeJdBody,
+  HealthStatus,
+  JdAnalysis,
+  ScoreBody,
+  ScoreResult,
+  TailorBody,
+  TailorResult,
+} from "./api.schemas";
 
 import { customFetch } from "../custom-fetch";
-import type { ErrorType } from "../custom-fetch";
+import type { ErrorType, BodyType } from "../custom-fetch";
 
 type AwaitedInput<T> = PromiseLike<T> | T;
 
@@ -99,3 +110,261 @@ export function useHealthCheck<
 
   return { ...query, queryKey: queryOptions.queryKey };
 }
+
+/**
+ * @summary Extract keywords, technologies, and requirements from a job description
+ */
+export const getAnalyzeJdUrl = () => {
+  return `/api/analyze-jd`;
+};
+
+export const analyzeJd = async (
+  analyzeJdBody: AnalyzeJdBody,
+  options?: RequestInit,
+): Promise<JdAnalysis> => {
+  return customFetch<JdAnalysis>(getAnalyzeJdUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(analyzeJdBody),
+  });
+};
+
+export const getAnalyzeJdMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof analyzeJd>>,
+    TError,
+    { data: BodyType<AnalyzeJdBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof analyzeJd>>,
+  TError,
+  { data: BodyType<AnalyzeJdBody> },
+  TContext
+> => {
+  const mutationKey = ["analyzeJd"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof analyzeJd>>,
+    { data: BodyType<AnalyzeJdBody> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return analyzeJd(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type AnalyzeJdMutationResult = NonNullable<
+  Awaited<ReturnType<typeof analyzeJd>>
+>;
+export type AnalyzeJdMutationBody = BodyType<AnalyzeJdBody>;
+export type AnalyzeJdMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Extract keywords, technologies, and requirements from a job description
+ */
+export const useAnalyzeJd = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof analyzeJd>>,
+    TError,
+    { data: BodyType<AnalyzeJdBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof analyzeJd>>,
+  TError,
+  { data: BodyType<AnalyzeJdBody> },
+  TContext
+> => {
+  return useMutation(getAnalyzeJdMutationOptions(options));
+};
+
+/**
+ * @summary Tailor a master resume for a specific job description
+ */
+export const getTailorResumeUrl = () => {
+  return `/api/tailor`;
+};
+
+export const tailorResume = async (
+  tailorBody: TailorBody,
+  options?: RequestInit,
+): Promise<TailorResult> => {
+  return customFetch<TailorResult>(getTailorResumeUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(tailorBody),
+  });
+};
+
+export const getTailorResumeMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof tailorResume>>,
+    TError,
+    { data: BodyType<TailorBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof tailorResume>>,
+  TError,
+  { data: BodyType<TailorBody> },
+  TContext
+> => {
+  const mutationKey = ["tailorResume"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof tailorResume>>,
+    { data: BodyType<TailorBody> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return tailorResume(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type TailorResumeMutationResult = NonNullable<
+  Awaited<ReturnType<typeof tailorResume>>
+>;
+export type TailorResumeMutationBody = BodyType<TailorBody>;
+export type TailorResumeMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Tailor a master resume for a specific job description
+ */
+export const useTailorResume = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof tailorResume>>,
+    TError,
+    { data: BodyType<TailorBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof tailorResume>>,
+  TError,
+  { data: BodyType<TailorBody> },
+  TContext
+> => {
+  return useMutation(getTailorResumeMutationOptions(options));
+};
+
+/**
+ * @summary Score a resume against a job description (ATS + match)
+ */
+export const getScoreResumeUrl = () => {
+  return `/api/score`;
+};
+
+export const scoreResume = async (
+  scoreBody: ScoreBody,
+  options?: RequestInit,
+): Promise<ScoreResult> => {
+  return customFetch<ScoreResult>(getScoreResumeUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(scoreBody),
+  });
+};
+
+export const getScoreResumeMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof scoreResume>>,
+    TError,
+    { data: BodyType<ScoreBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof scoreResume>>,
+  TError,
+  { data: BodyType<ScoreBody> },
+  TContext
+> => {
+  const mutationKey = ["scoreResume"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof scoreResume>>,
+    { data: BodyType<ScoreBody> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return scoreResume(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type ScoreResumeMutationResult = NonNullable<
+  Awaited<ReturnType<typeof scoreResume>>
+>;
+export type ScoreResumeMutationBody = BodyType<ScoreBody>;
+export type ScoreResumeMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Score a resume against a job description (ATS + match)
+ */
+export const useScoreResume = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof scoreResume>>,
+    TError,
+    { data: BodyType<ScoreBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof scoreResume>>,
+  TError,
+  { data: BodyType<ScoreBody> },
+  TContext
+> => {
+  return useMutation(getScoreResumeMutationOptions(options));
+};

@@ -14,3 +14,115 @@ import * as zod from "zod";
 export const HealthCheckResponse = zod.object({
   status: zod.string(),
 });
+
+/**
+ * @summary Extract keywords, technologies, and requirements from a job description
+ */
+export const analyzeJdBodyJobDescriptionMin = 30;
+
+export const AnalyzeJdBody = zod.object({
+  jobDescription: zod.string().min(analyzeJdBodyJobDescriptionMin),
+});
+
+export const AnalyzeJdResponse = zod.object({
+  roleTitle: zod.string(),
+  company: zod.string().optional(),
+  seniority: zod
+    .string()
+    .describe("e.g. Junior, Mid, Senior, Staff, Principal"),
+  summary: zod.string(),
+  hardSkills: zod.array(zod.string()),
+  softSkills: zod.array(zod.string()),
+  technologies: zod.array(zod.string()),
+  responsibilities: zod.array(zod.string()),
+  mustHaveKeywords: zod.array(zod.string()),
+  niceToHaveKeywords: zod.array(zod.string()),
+  domainSignals: zod.array(zod.string()),
+});
+
+/**
+ * @summary Tailor a master resume for a specific job description
+ */
+export const tailorResumeBodyMasterResumeMin = 50;
+
+export const tailorResumeBodyJobDescriptionMin = 30;
+
+export const TailorResumeBody = zod.object({
+  masterResume: zod.string().min(tailorResumeBodyMasterResumeMin),
+  jobDescription: zod.string().min(tailorResumeBodyJobDescriptionMin),
+  targetRole: zod.string().optional(),
+  notes: zod
+    .string()
+    .optional()
+    .describe(
+      "Optional extra context (e.g. preferred angle, recent project to emphasize)",
+    ),
+});
+
+export const TailorResumeResponse = zod.object({
+  tailoredResume: zod
+    .string()
+    .describe("Full tailored resume in clean markdown, ATS-friendly"),
+  matchScore: zod.number().describe("0-100 overall match against the JD"),
+  atsScore: zod.number().describe("0-100 ATS-friendliness score"),
+  roleTitle: zod.string().optional(),
+  seniority: zod.string().optional(),
+  summaryLine: zod
+    .string()
+    .describe("One-line professional summary tailored to the JD"),
+  keywordCoverage: zod.array(
+    zod.object({
+      keyword: zod.string(),
+      present: zod.boolean(),
+      importance: zod.string().describe("must | nice"),
+    }),
+  ),
+  keywordsAdded: zod.array(zod.string()),
+  keywordsMissing: zod.array(zod.string()),
+  sectionsChanged: zod.array(zod.string()),
+  bulletChanges: zod.array(
+    zod.object({
+      section: zod.string(),
+      original: zod.string(),
+      rewritten: zod.string(),
+      rationale: zod.string(),
+    }),
+  ),
+  atsTips: zod.array(zod.string()),
+  gapAnalysis: zod.array(zod.string()),
+  analysis: zod.object({
+    roleTitle: zod.string(),
+    company: zod.string().optional(),
+    seniority: zod
+      .string()
+      .describe("e.g. Junior, Mid, Senior, Staff, Principal"),
+    summary: zod.string(),
+    hardSkills: zod.array(zod.string()),
+    softSkills: zod.array(zod.string()),
+    technologies: zod.array(zod.string()),
+    responsibilities: zod.array(zod.string()),
+    mustHaveKeywords: zod.array(zod.string()),
+    niceToHaveKeywords: zod.array(zod.string()),
+    domainSignals: zod.array(zod.string()),
+  }),
+});
+
+/**
+ * @summary Score a resume against a job description (ATS + match)
+ */
+export const scoreResumeBodyResumeMin = 50;
+
+export const scoreResumeBodyJobDescriptionMin = 30;
+
+export const ScoreResumeBody = zod.object({
+  resume: zod.string().min(scoreResumeBodyResumeMin),
+  jobDescription: zod.string().min(scoreResumeBodyJobDescriptionMin),
+});
+
+export const ScoreResumeResponse = zod.object({
+  matchScore: zod.number(),
+  atsScore: zod.number(),
+  keywordsMatched: zod.array(zod.string()),
+  keywordsMissing: zod.array(zod.string()),
+  suggestions: zod.array(zod.string()),
+});

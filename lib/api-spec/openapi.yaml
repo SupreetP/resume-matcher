@@ -10,6 +10,8 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: tailor
+    description: Resume tailoring operations
 paths:
   /healthz:
     get:
@@ -24,6 +26,60 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /analyze-jd:
+    post:
+      operationId: analyzeJd
+      tags: [tailor]
+      summary: Extract keywords, technologies, and requirements from a job description
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AnalyzeJdBody"
+      responses:
+        "200":
+          description: Parsed job description
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JdAnalysis"
+  /tailor:
+    post:
+      operationId: tailorResume
+      tags: [tailor]
+      summary: Tailor a master resume for a specific job description
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TailorBody"
+      responses:
+        "200":
+          description: Tailored resume with analysis
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TailorResult"
+  /score:
+    post:
+      operationId: scoreResume
+      tags: [tailor]
+      summary: Score a resume against a job description (ATS + match)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ScoreBody"
+      responses:
+        "200":
+          description: Resume scoring result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ScoreResult"
 components:
   schemas:
     HealthStatus:
@@ -33,4 +89,208 @@ components:
           type: string
       required:
         - status
-
+    AnalyzeJdBody:
+      type: object
+      properties:
+        jobDescription:
+          type: string
+          minLength: 30
+      required:
+        - jobDescription
+    JdAnalysis:
+      type: object
+      properties:
+        roleTitle:
+          type: string
+        company:
+          type: string
+        seniority:
+          type: string
+          description: e.g. Junior, Mid, Senior, Staff, Principal
+        summary:
+          type: string
+        hardSkills:
+          type: array
+          items:
+            type: string
+        softSkills:
+          type: array
+          items:
+            type: string
+        technologies:
+          type: array
+          items:
+            type: string
+        responsibilities:
+          type: array
+          items:
+            type: string
+        mustHaveKeywords:
+          type: array
+          items:
+            type: string
+        niceToHaveKeywords:
+          type: array
+          items:
+            type: string
+        domainSignals:
+          type: array
+          items:
+            type: string
+      required:
+        - roleTitle
+        - seniority
+        - summary
+        - hardSkills
+        - softSkills
+        - technologies
+        - responsibilities
+        - mustHaveKeywords
+        - niceToHaveKeywords
+        - domainSignals
+    TailorBody:
+      type: object
+      properties:
+        masterResume:
+          type: string
+          minLength: 50
+        jobDescription:
+          type: string
+          minLength: 30
+        targetRole:
+          type: string
+        notes:
+          type: string
+          description: Optional extra context (e.g. preferred angle, recent project to emphasize)
+      required:
+        - masterResume
+        - jobDescription
+    KeywordCoverage:
+      type: object
+      properties:
+        keyword:
+          type: string
+        present:
+          type: boolean
+        importance:
+          type: string
+          description: must | nice
+      required:
+        - keyword
+        - present
+        - importance
+    BulletChange:
+      type: object
+      properties:
+        section:
+          type: string
+        original:
+          type: string
+        rewritten:
+          type: string
+        rationale:
+          type: string
+      required:
+        - section
+        - original
+        - rewritten
+        - rationale
+    TailorResult:
+      type: object
+      properties:
+        tailoredResume:
+          type: string
+          description: Full tailored resume in clean markdown, ATS-friendly
+        matchScore:
+          type: integer
+          description: 0-100 overall match against the JD
+        atsScore:
+          type: integer
+          description: 0-100 ATS-friendliness score
+        roleTitle:
+          type: string
+        seniority:
+          type: string
+        summaryLine:
+          type: string
+          description: One-line professional summary tailored to the JD
+        keywordCoverage:
+          type: array
+          items:
+            $ref: "#/components/schemas/KeywordCoverage"
+        keywordsAdded:
+          type: array
+          items:
+            type: string
+        keywordsMissing:
+          type: array
+          items:
+            type: string
+        sectionsChanged:
+          type: array
+          items:
+            type: string
+        bulletChanges:
+          type: array
+          items:
+            $ref: "#/components/schemas/BulletChange"
+        atsTips:
+          type: array
+          items:
+            type: string
+        gapAnalysis:
+          type: array
+          items:
+            type: string
+        analysis:
+          $ref: "#/components/schemas/JdAnalysis"
+      required:
+        - tailoredResume
+        - matchScore
+        - atsScore
+        - summaryLine
+        - keywordCoverage
+        - keywordsAdded
+        - keywordsMissing
+        - sectionsChanged
+        - bulletChanges
+        - atsTips
+        - gapAnalysis
+        - analysis
+    ScoreBody:
+      type: object
+      properties:
+        resume:
+          type: string
+          minLength: 50
+        jobDescription:
+          type: string
+          minLength: 30
+      required:
+        - resume
+        - jobDescription
+    ScoreResult:
+      type: object
+      properties:
+        matchScore:
+          type: integer
+        atsScore:
+          type: integer
+        keywordsMatched:
+          type: array
+          items:
+            type: string
+        keywordsMissing:
+          type: array
+          items:
+            type: string
+        suggestions:
+          type: array
+          items:
+            type: string
+      required:
+        - matchScore
+        - atsScore
+        - keywordsMatched
+        - keywordsMissing
+        - suggestions
